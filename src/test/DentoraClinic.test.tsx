@@ -1,9 +1,12 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DentoraClinic } from "@/components/DentoraClinic";
 
 describe("DentoraClinic", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
   it("renders exactly three main content sections with semantic headings", () => {
     render(<DentoraClinic />);
 
@@ -76,6 +79,11 @@ describe("DentoraClinic", () => {
   });
 
   it("validates Indian mobile and empty fields, then displays exact demo confirmation", async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(
+        new Response(JSON.stringify({ ok: true }), { status: 200 })
+      );
     const user = userEvent.setup({ delay: null });
     render(<DentoraClinic />);
 
@@ -84,6 +92,7 @@ describe("DentoraClinic", () => {
     );
     const alert = await screen.findByRole("alert");
     expect(alert).toHaveTextContent(/please correct/i);
+    expect(fetchSpy).not.toHaveBeenCalled();
     expect(screen.getByLabelText(/full name/i)).toHaveAttribute(
       "aria-invalid",
       "true"
@@ -127,5 +136,21 @@ describe("DentoraClinic", () => {
     expect(status).toHaveTextContent(
       /Thank you for choosing Dentora! Your appointment request has been recorded in this demo\. Our team would get in touch with you shortly\./i
     );
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "https://formspree.io/f/mbgygagl",
+      expect.objectContaining({ method: "POST" })
+    );
+
+    // Clicking "Book This Treatment" after a prior submission reopens and pre-selects the form
+    const implantCard = screen
+      .getByRole("heading", { level: 3, name: "Dental Implants" })
+      .closest("article");
+    await user.click(
+      within(implantCard!).getByRole("button", { name: /book this treatment/i })
+    );
+    const updatedSelect = screen.getByLabelText(
+      /select treatment/i
+    ) as HTMLSelectElement;
+    expect(updatedSelect.value).toBe("dental-implants");
   });
 });

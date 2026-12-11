@@ -21,8 +21,11 @@ import {
 } from "@/lib/appointmentValidation";
 import { SectionHeading } from "@/components/SectionHeading";
 
+const FORMSPREE_ENDPOINT = "https://formspree.io/f/mbgygagl";
+
 interface AppointmentProps {
   selectedTreatment: string;
+  selectionNonce?: number;
   onTreatmentChange: (treatmentId: string) => void;
 }
 
@@ -45,6 +48,7 @@ const FIELD_ORDER: Array<{ key: AppointmentField; id: string; label: string }> =
 
 export function Appointment({
   selectedTreatment,
+  selectionNonce = 0,
   onTreatmentChange,
 }: AppointmentProps) {
   const [values, setValues] = useState<AppointmentFormValues>({
@@ -59,6 +63,8 @@ export function Appointment({
 
   const [errors, setErrors] = useState<AppointmentFormErrors>({});
   const [submittedOnce, setSubmittedOnce] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [demoRecord, setDemoRecord] = useState<SubmittedDemoRecord | null>(null);
 
   const errorSummaryRef = useRef<HTMLDivElement>(null);
@@ -67,9 +73,13 @@ export function Appointment({
   const validTreatmentIds = TREATMENTS.map((t) => t.id);
   const minDate = getLocalIsoDate();
 
-  // Keep treatment dropdown synced when user clicks "Book This Treatment"
+  // Keep treatment dropdown synced and reopen the form when user clicks "Book This Treatment"
   useEffect(() => {
     if (!selectedTreatment) return;
+    if (selectionNonce > 0) {
+      setDemoRecord(null);
+      setSubmittedOnce(false);
+    }
     setValues((prev) => ({ ...prev, treatment: selectedTreatment }));
     setErrors((prev) => {
       if (!prev.treatment) return prev;
@@ -77,7 +87,7 @@ export function Appointment({
       delete next.treatment;
       return next;
     });
-  }, [selectedTreatment]);
+  }, [selectedTreatment, selectionNonce]);
 
   const handleFieldChange = (field: AppointmentField, value: string) => {
     const nextValues = { ...values, [field]: value };
@@ -110,9 +120,10 @@ export function Appointment({
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setSubmittedOnce(true);
+    setSubmitError(null);
 
     const validationErrors = validateAppointmentForm(values, validTreatmentIds);
     setErrors(validationErrors);
@@ -128,22 +139,52 @@ export function Appointment({
       TREATMENTS.find((item) => item.id === values.treatment)?.title ??
       values.treatment;
 
-    // Frontend-only demonstration: record local confirmation without sending real data
-    setDemoRecord({
-      patientName: values.fullName.trim(),
-      treatmentTitle,
-      date: values.date,
-      time: values.time,
-    });
+    setIsSubmitting(true);
+    try {
+      const response = await fetch(FORMSPREE_ENDPOINT, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          fullName: values.fullName.trim(),
+          email: values.email.trim(),
+          phone: values.phone.trim(),
+          treatment: treatmentTitle,
+          preferredDate: values.date,
+          preferredTime: values.time,
+          message: values.message.trim(),
+        }),
+      });
 
-    requestAnimationFrame(() => {
-      successRef.current?.focus();
-    });
+      if (!response.ok) {
+        throw new Error(`Submission failed with status ${response.status}`);
+      }
+
+      setDemoRecord({
+        patientName: values.fullName.trim(),
+        treatmentTitle,
+        date: values.date,
+        time: values.time,
+      });
+
+      requestAnimationFrame(() => {
+        successRef.current?.focus();
+      });
+    } catch {
+      setSubmitError(
+        "Unable to send your appointment request right now. Please try again or call +91 98765 43210."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setDemoRecord(null);
     setSubmittedOnce(false);
+    setSubmitError(null);
     setErrors({});
     setValues({
       fullName: "",
@@ -712,16 +753,29 @@ export function Appointment({
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <button
                       type="submit"
-                      className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#1677FF] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0756C9] sm:w-auto"
+                      disabled={isSubmitting}
+                      className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl bg-[#1677FF] px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#0756C9] disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
                     >
-                      Submit Appointment Request
+                      {isSubmitting
+                        ? "Submitting Request..."
+                        : "Submit Appointment Request"}
                     </button>
 
                     <p className="inline-flex items-center gap-1.5 text-xs text-[#64748B]">
                       <Info className="h-3.5 w-3.5 shrink-0 text-[#1677FF]" aria-hidden="true" />
-                      <span>Frontend demo only — no real data is transmitted.</span>
+                      <span>Demo enquiry form — synthetic test details only.</span>
                     </p>
                   </div>
+
+                  {submitError && (
+                    <div
+                      role="alert"
+                      aria-live="assertive"
+                      className="mt-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-medium text-[#991B1B]"
+                    >
+                      {submitError}
+                    </div>
+                  )}
                 </form>
               )}
             </div>

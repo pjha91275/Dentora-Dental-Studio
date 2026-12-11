@@ -9,12 +9,21 @@ import { Footer } from "@/components/Footer";
 
 export function DentoraClinic() {
   const [selectedTreatment, setSelectedTreatment] = useState<string>("");
+  const [selectionNonce, setSelectionNonce] = useState<number>(0);
   const [activeSection, setActiveSection] = useState<NavSectionId>("home");
 
   useEffect(() => {
     const ids: NavSectionId[] = ["home", "about", "treatments", "contact"];
 
     const updateActiveOnScroll = () => {
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        setActiveSection("contact");
+        return;
+      }
+
       const scrollMarker = window.scrollY + 140;
       let current: NavSectionId = "home";
 
@@ -47,6 +56,7 @@ export function DentoraClinic() {
 
   const handleBookTreatment = (treatmentId: string) => {
     setSelectedTreatment(treatmentId);
+    setSelectionNonce((n) => n + 1);
     scrollToAppointment("select-treatment");
   };
 
@@ -66,6 +76,7 @@ export function DentoraClinic() {
         />
         <Appointment
           selectedTreatment={selectedTreatment}
+          selectionNonce={selectionNonce}
           onTreatmentChange={setSelectedTreatment}
         />
       </main>
