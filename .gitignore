@@ -8,8 +8,17 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# local helper scripts & python caches
+/scripts/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# testing & browser reports
 /coverage
+/playwright-report/
+/test-results/
 
 # next.js
 /.next/
@@ -18,9 +27,13 @@
 # production
 /build
 
-# misc
+# misc & IDE
 .DS_Store
+Thumbs.db
 *.pem
+.vscode/
+.idea/
+*.log
 
 # debug
 npm-debug.log*
