@@ -1,40 +1,48 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CalendarCheck2, Menu, Phone, X } from "lucide-react";
-import { CLINIC_INFO } from "@/data/clinicData";
+import { Calendar, Menu, X } from "lucide-react";
 
-const NAV_LINKS = [
-  { href: "#hero", label: "Overview" },
-  { href: "#treatments", label: "Treatments" },
-  { href: "#booking", label: "Book & Enquire" },
-] as const;
+export type NavSectionId = "home" | "about" | "treatments" | "contact";
+
+const NAV_ITEMS: Array<{ id: NavSectionId; label: string; href: string }> = [
+  { id: "home", label: "Home", href: "#home" },
+  { id: "about", label: "About", href: "#about" },
+  { id: "treatments", label: "Treatments", href: "#treatments" },
+  { id: "contact", label: "Contact", href: "#contact" },
+];
 
 interface NavbarProps {
-  onNavigateToBooking: () => void;
+  activeSection: NavSectionId;
+  onSelectSection: (sectionId: NavSectionId) => void;
+  onBookAppointment: () => void;
 }
 
-export function Navbar({ onNavigateToBooking }: NavbarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const toggleBtnRef = useRef<HTMLButtonElement>(null);
+export function Navbar({
+  activeSection,
+  onSelectSection,
+  onBookAppointment,
+}: NavbarProps) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const menuToggleRef = useRef<HTMLButtonElement>(null);
   const firstMobileLinkRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    if (!mobileMenuOpen) return;
+    if (!mobileOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setMobileMenuOpen(false);
-        toggleBtnRef.current?.focus();
+        setMobileOpen(false);
+        menuToggleRef.current?.focus();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, [mobileOpen]);
 
-  const handleToggleMenu = () => {
-    setMobileMenuOpen((prev) => {
+  const handleToggleMobile = () => {
+    setMobileOpen((prev) => {
       const next = !prev;
       if (next) {
         requestAnimationFrame(() => {
@@ -45,26 +53,28 @@ export function Navbar({ onNavigateToBooking }: NavbarProps) {
     });
   };
 
-  const handleMobileLinkClick = () => {
-    setMobileMenuOpen(false);
+  const handleNavClick = (sectionId: NavSectionId) => {
+    setMobileOpen(false);
+    onSelectSection(sectionId);
   };
 
   const handleBookClick = () => {
-    setMobileMenuOpen(false);
-    onNavigateToBooking();
+    setMobileOpen(false);
+    onBookAppointment();
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#DCD7CE] bg-[#FAF9F6]/95 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        {/* Brand Logo & Wordmark */}
+        {/* Left: DENTORA Brand Symbol & Wordmark */}
         <a
-          href="#hero"
-          className="flex min-w-0 items-center gap-2.5 rounded-lg text-left transition-opacity hover:opacity-85"
+          href="#home"
+          onClick={() => handleNavClick("home")}
+          className="flex min-w-0 items-center gap-2.5 rounded-lg transition-opacity hover:opacity-90"
         >
           <span
             aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#133C38] text-[#FAF9F6] shadow-sm"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#1677FF] text-white shadow-xs"
           >
             <svg
               width="22"
@@ -76,74 +86,80 @@ export function Navbar({ onNavigateToBooking }: NavbarProps) {
               <path
                 d="M7.5 4.5C5.2 4.5 3.75 6.45 3.75 8.85C3.75 11.7 5.25 14.3 6.2 17.5C6.65 19.05 7.35 20.25 8.35 20.25C9.3 20.25 9.85 18.7 10.4 16.95C10.8 15.65 11.35 15 12 15C12.65 15 13.2 15.65 13.6 16.95C14.15 18.7 14.7 20.25 15.65 20.25C16.65 20.25 17.35 19.05 17.8 17.5C18.75 14.3 20.25 11.7 20.25 8.85C20.25 6.45 18.8 4.5 16.5 4.5C14.85 4.5 13.55 5.4 12 5.4C10.45 5.4 9.15 4.5 7.5 4.5Z"
                 stroke="currentColor"
-                strokeWidth="1.75"
+                strokeWidth="1.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
               <path
-                d="M9.5 9.25C10.2 8.75 11.1 8.75 11.8 9.25"
-                stroke="#E6B89C"
+                d="M9.4 9.4C10.2 8.8 11.1 8.8 11.9 9.4"
+                stroke="#DBEAFE"
                 strokeWidth="1.6"
                 strokeLinecap="round"
               />
             </svg>
           </span>
           <span className="min-w-0">
-            <span className="font-display block truncate text-base font-semibold tracking-tight text-[#162422] sm:text-lg">
-              {CLINIC_INFO.brandName}
+            <span className="block truncate text-base font-extrabold tracking-tight text-[#111827] sm:text-lg">
+              DENTORA
             </span>
-            <span className="block truncate text-[11px] font-medium uppercase tracking-wider text-[#4B5C58]">
-              Brookside • Demo Clinic
+            <span className="block truncate text-[11px] font-medium tracking-wide text-[#64748B]">
+              Dental Studio
             </span>
           </span>
         </a>
 
-        {/* Desktop Navigation */}
-        <nav
-          aria-label="Primary navigation"
-          className="hidden items-center gap-7 md:flex"
-        >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="rounded-md px-1 py-1 text-sm font-medium text-[#162422] transition-colors hover:text-[#B4693E]"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        {/* Right: Desktop Navigation + Book Appointment CTA */}
+        <div className="hidden items-center gap-7 md:flex">
+          <nav aria-label="Primary navigation" className="flex items-center gap-6">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => handleNavClick(item.id)}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`relative py-1.5 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? "text-[#1677FF]"
+                      : "text-[#111827] hover:text-[#1677FF]"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#1677FF]"
+                    />
+                  )}
+                </a>
+              );
+            })}
+          </nav>
 
-        {/* Desktop Actions */}
-        <div className="hidden items-center gap-3 md:flex">
-          <a
-            href="#booking"
-            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold text-[#133C38] hover:bg-[#E3ECE9]"
-          >
-            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{CLINIC_INFO.phone}</span>
-          </a>
           <button
             type="button"
             onClick={handleBookClick}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#133C38] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#265953]"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1677FF] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#0756C9]"
           >
-            <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
-            <span>Book Visit</span>
+            <Calendar className="h-4 w-4" aria-hidden="true" />
+            <span>Book Appointment</span>
           </button>
         </div>
 
         {/* Mobile Menu Button */}
         <button
-          ref={toggleBtnRef}
+          ref={menuToggleRef}
           type="button"
-          onClick={handleToggleMenu}
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-navigation-drawer"
-          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#DCD7CE] bg-white text-[#162422] transition-colors hover:bg-[#F1EEE8] md:hidden"
+          onClick={handleToggleMobile}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-navigation-menu"
+          aria-label={
+            mobileOpen ? "Close navigation menu" : "Open navigation menu"
+          }
+          className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-[#111827] transition-colors hover:bg-[#F5F7FA] md:hidden"
         >
-          {mobileMenuOpen ? (
+          {mobileOpen ? (
             <X className="h-5 w-5" aria-hidden="true" />
           ) : (
             <Menu className="h-5 w-5" aria-hidden="true" />
@@ -152,38 +168,43 @@ export function Navbar({ onNavigateToBooking }: NavbarProps) {
       </div>
 
       {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
+      {mobileOpen && (
         <nav
-          id="mobile-navigation-drawer"
+          id="mobile-navigation-menu"
           aria-label="Mobile navigation"
-          className="border-t border-[#DCD7CE] bg-[#FAF9F6] px-4 pb-5 pt-3 shadow-md md:hidden"
+          className="border-t border-[#E2E8F0] bg-white px-4 pb-5 pt-3 shadow-lg md:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map((link, index) => (
-              <li key={link.href}>
-                <a
-                  ref={index === 0 ? firstMobileLinkRef : undefined}
-                  href={link.href}
-                  onClick={handleMobileLinkClick}
-                  className="block rounded-xl px-3 py-3 text-base font-medium text-[#162422] transition-colors hover:bg-[#E3ECE9]"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {NAV_ITEMS.map((item, idx) => {
+              const isActive = activeSection === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    ref={idx === 0 ? firstMobileLinkRef : undefined}
+                    href={item.href}
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? "page" : undefined}
+                    className={`block rounded-xl px-3.5 py-3 text-base font-semibold transition-colors ${
+                      isActive
+                        ? "bg-[#EFF6FF] text-[#1677FF]"
+                        : "text-[#111827] hover:bg-[#F5F7FA]"
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
-          <div className="mt-3 flex flex-col gap-2.5 border-t border-[#DCD7CE] pt-3">
-            <div className="flex items-center gap-2 px-3 text-xs font-medium text-[#4B5C58]">
-              <Phone className="h-3.5 w-3.5 text-[#133C38]" aria-hidden="true" />
-              <span>Synthetic Reception: {CLINIC_INFO.phone}</span>
-            </div>
+
+          <div className="mt-3 border-t border-[#E2E8F0] pt-3">
             <button
               type="button"
               onClick={handleBookClick}
-              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#133C38] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#265953]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#1677FF] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#0756C9]"
             >
-              <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
-              <span>Book an Appointment</span>
+              <Calendar className="h-4 w-4" aria-hidden="true" />
+              <span>Book Appointment</span>
             </button>
           </div>
         </nav>

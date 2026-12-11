@@ -1,8 +1,8 @@
 {
-  "name": "aurelia-dental-studio",
+  "name": "dentora-dental-studio",
   "version": "1.0.0",
   "private": true,
-  "description": "Aurelia Dental Studio - Responsive three-section dental clinic prototype built with React and Next.js for Assessment WEB-052.",
+  "description": "DENTORA – Dental Studio: Responsive three-section dental clinic website built with Next.js and React for Assessment WEB-052.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

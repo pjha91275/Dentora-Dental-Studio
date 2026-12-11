@@ -1,17 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg-alabaster: #faf9f6;
-  --bg-sand: #f1eee8;
-  --ink-primary: #162422;
-  --ink-muted: #4b5c58;
-  --teal-deep: #133c38;
-  --teal-soft: #265953;
-  --sage-tint: #e3ece9;
-  --terracotta: #b4693e;
-  --border-stone: #dcd7ce;
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --brand-blue: #1677ff;
+  --brand-blue-deep: #0756c9;
+  --brand-blue-light: #eff6ff;
+  --surface-white: #ffffff;
+  --surface-grey: #f5f7fa;
+  --ink-heading: #111827;
+  --ink-secondary: #64748b;
+  --border-subtle: #e2e8f0;
 }
 
 @layer base {
@@ -21,25 +18,36 @@
   }
 
   body {
-    background-color: var(--bg-alabaster);
-    color: var(--ink-primary);
-    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    background-color: var(--surface-white);
+    color: var(--ink-heading);
+    font-family: var(--font-plus-jakarta), system-ui, -apple-system, "Segoe UI",
+      sans-serif;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Ensure clear visible focus rings for keyboard navigation */
   :focus-visible {
-    outline: 3px solid #b4693e;
+    outline: 3px solid var(--brand-blue);
     outline-offset: 2px;
   }
 }
 
-.font-display {
-  font-family: var(--font-display), Georgia, serif;
+/* Offset sticky header on anchor navigation */
+section[id],
+div[id="about"] {
+  scroll-margin-top: 5.25rem;
 }
 
-/* Offset anchor jumps so sticky header does not cover section titles */
-section[id] {
-  scroll-margin-top: 5.5rem;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

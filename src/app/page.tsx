@@ -1,5 +1,5 @@
-import { DentalClinicApp } from "@/components/DentalClinicApp";
+import { DentoraClinic } from "@/components/DentoraClinic";
 
 export default function HomePage() {
-  return <DentalClinicApp />;
+  return <DentoraClinic />;
 }
