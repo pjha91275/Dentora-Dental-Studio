@@ -8,7 +8,9 @@
 !.yarn/releases
 !.yarn/versions
 
-# local helper scripts & python caches
+# local deliverables, docs, helper scripts & python caches
+/FINAL_SUBMISSION/
+/docs/
 /scripts/
 __pycache__/
 *.py[cod]
@@ -16,6 +18,9 @@ __pycache__/
 venv/
 
 # testing & browser reports
+/src/test/
+/test/
+/tests/
 /coverage
 /playwright-report/
 /test-results/
